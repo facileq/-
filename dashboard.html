@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>SeaNet — Лента</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        :root {
+            --primary-color: #e11d48;
+            --primary-hover: #be123c;
+            --bg-color: #0f172a;
+            --header-bg: #020617;
+            --card-bg: #020617;
+            --sidebar-bg: #020617;
+            --border-color: #1f2937;
+            --text-color: #f9fafb;
+            --muted-text: #9ca3af;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.9);
+            --transition-fast: 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #1e293b 0, #020617 40%, #000 100%);
+            color: var(--text-color);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        header {
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        .logo-mark {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: conic-gradient(from 180deg, #ef4444, #f97316, #22c55e, #ef4444);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        nav {
+            display: flex;
+            gap: 18px;
+            font-size: 14px;
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--muted-text);
+            cursor: pointer;
+            transition: color var(--transition-fast);
+        }
+
+        .nav-link.active {
+            color: #f97316;
+        }
+
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -6px;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform var(--transition-fast);
+        }
+
+        .nav-link:hover {
+            color: #e5e7eb;
+        }
+
+        .nav-link.active::after,
+        .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logout-btn {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(248, 250, 252, 0.4);
+            background: transparent;
+            color: #e5e7eb;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition:
+                background-color var(--transition-fast),
+                color var(--transition-fast),
+                border-color var(--transition-fast),
+                transform var(--transition-fast);
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(239, 68, 68, 0.12);
+            border-color: #fca5a5;
+            color: #fecaca;
+            transform: translateY(-1px);
+        }
+
+        .avatar-small {
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #0f172a, #1f2937);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            object-fit: cover;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: #e5e7eb;
+        }
+
+        .account-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(51, 144, 225, 0.15);
+            color: #93c5fd;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .linked-accounts {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .linked-accounts-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--muted-text);
+            margin-bottom: 8px;
+        }
+
+        .account-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #e5e7eb;
+        }
+
+        .account-item:hover {
+            background-color: rgba(15, 23, 42, 0.95);
+        }
+
+        .account-item-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .account-status {
+            font-size: 11px;
+            color: #22c55e;
+        }
+
+        main {
+            flex: 1;
+            padding: 18px 24px 24px;
+            display: flex;
+            gap: 20px;
+            max-width: 1240px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .sidebar {
+            flex: 0 0 240px;
+            max-width: 260px;
+            background: rgba(2, 6, 23, 0.95);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 16px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sidebar-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--muted-text);
+            margin-bottom: 4px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-item {
+            border-radius: 999px;
+            padding: 8px 10px;
+            font-size: 14px;
+            color: var(--muted-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition:
+                background-color var(--transition-fast),
+                color var(--transition-fast),
+                transform var(--transition-fast);
+        }
+
+        .sidebar-item span.icon {
+            width: 18px;
+            display: inline-block;
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(90deg, rgba(248, 113, 113, 0.16), rgba(249, 115, 22, 0.08));
+            color: #fecaca;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(15, 23, 42, 0.95);
+            color: #e5e7eb;
+            transform: translateX(1px);
+        }
+
+        .feed {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .feed-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .feed-filter {
+            font-size: 13px;
+            color: var(--muted-text);
+        }
+
+        .card {
+            background: rgba(2, 6, 23, 0.95);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 14px 14px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-header {
+            display: flex;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #0f172a, #1f2937);
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            flex-shrink: 0;
+        }
+
+        .card-user {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .card-user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: var(--muted-text);
+        }
+
+        .card-text {
+            font-size: 14px;
+            color: #e5e7eb;
+            line-height: 1.5;
+        }
+
+        .card-image {
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid rgba(30, 64, 175, 0.5);
+        }
+
+        .card-image img {
+            width: 100%;
+            display: block;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .card-btn {
+            flex: 0 0 auto;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: rgba(15, 23, 42, 0.9);
+            font-size: 12px;
+            color: #e5e7eb;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition:
+                background-color var(--transition-fast),
+                border-color var(--transition-fast),
+                transform var(--transition-fast),
+                color var(--transition-fast);
+        }
+
+        .card-btn:hover {
+            background-color: rgba(249, 115, 22, 0.12);
+            border-color: rgba(248, 113, 113, 0.6);
+            color: #fed7aa;
+            transform: translateY(-1px);
+        }
+
+        footer {
+            padding: 12px 24px 18px;
+            font-size: 12px;
+            color: var(--muted-text);
+            text-align: center;
+            border-top: 1px solid rgba(15, 23, 42, 1);
+            background: #020617;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                flex: 0 0 auto;
+                max-width: 100%;
+                order: 2;
+            }
+
+            .feed {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            main {
+                padding: 14px 10px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-mark">SN</div>
+            <span>SeaNet</span>
+            <span style="font-weight:400; opacity:0.7;">Drive2-like</span>
+        </div>
+
+        <nav>
+            <span class="nav-link active">Лента</span>
+            <span class="nav-link">Машины</span>
+            <span class="nav-link">Сообщества</span>
+            <span class="nav-link">Сервисы</span>
+            <span class="nav-link">Еще</span>
+        </nav>
+
+        <div class="header-actions">
+            <div class="user-info" id="userInfo">
+                <div class="avatar-small" id="userAvatar"></div>
+                <span class="user-name" id="userName">Гость</span>
+            </div>
+            <a href="login.html">
+                <button class="logout-btn">Выйти</button>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-title">Навигация</div>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item active">
+                        <span class="icon">🏠</span>
+                        <span>Моя страница</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="icon">📰</span>
+                        <span>Новости</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="icon">💬</span>
+                        <span>Сообщения</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="icon">👥</span>
+                        <span>Друзья</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="icon">👨‍👩‍👧‍👦</span>
+                        <span>Группы</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="icon">📷</span>
+                        <span>Фото</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <span class="icon">🎧</span>
+                        <span>Музыка</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="linked-accounts">
+                <div class="linked-accounts-title">Привязанные аккаунты</div>
+                <div class="account-item" id="telegramAccount" style="display: none;">
+                    <div class="account-item-name">
+                        <span>📱</span>
+                        <span>Telegram</span>
+                    </div>
+                    <span class="account-status" id="telegramStatus">Привязан</span>
+                </div>
+            </div>
+        </aside>
+
+        <section class="feed">
+            <div class="feed-header">
+                <h1 class="feed-title">Лента SeaNet</h1>
+                <div class="feed-filter">Популярное за сегодня</div>
+            </div>
+
+            <!-- Карточка 1 -->
+            <article class="card">
+                <div class="card-header">
+                    <div class="avatar"></div>
+                    <div class="card-user">
+                        <div class="card-user-name">Alex Motor</div>
+                        <div class="card-meta">Сегодня, 10:24 • Москва</div>
+                    </div>
+                </div>
+                <div class="card-text">
+                    Нахожусь в рейсе в Черном море. Судно на котором я нахожу было построено в 1973 году. Более подробную информацию о судне можно найти в профиле.    
+                </div>
+                <div class="card-image">
+                    <img src="img1.png" alt="Фото" />
+                </div>
+                <div class="card-actions">
+                    <button class="card-btn">❤️ Нравится</button>
+                    <button class="card-btn">💬 Комментировать</button>
+                    <button class="card-btn">↗ Поделиться</button>
+                </div>
+            </article>
+
+            <!-- Карточка 2 -->
+            <article class="card">
+                <div class="card-header">
+                    <div class="avatar"></div>
+                    <div class="card-user">
+                        <div class="card-user-name">Drive Life</div>
+                        <div class="card-meta">Вчера, 19:02 • Санкт‑Петербург</div>
+                    </div>
+                </div>
+                <div class="card-text">
+                    Вечерние покатушки по набережной — лучшее завершение рабочего дня.
+                    Свет города, отражения в воде и ровный гул мотора создают идеальное настроение.
+                </div>
+                <div class="card-image">
+                    <img src="https://via.placeholder.com/800x400?text=Night+Ride" alt="Ночная поездка" />
+                </div>
+                <div class="card-actions">
+                    <button class="card-btn">❤️ Нравится</button>
+                    <button class="card-btn">💬 Комментировать</button>
+                    <button class="card-btn">↗ Поделиться</button>
+                </div>
+            </article>
+
+            <!-- Карточка 3 -->
+            <article class="card">
+                <div class="card-header">
+                    <div class="avatar"></div>
+                    <div class="card-user">
+                        <div class="card-user-name">Garage Stories</div>
+                        <div class="card-meta">3 часа назад • Казань</div>
+                    </div>
+                </div>
+                <div class="card-text">
+                    Восстанавливаю старый седан, который много лет простоял в гараже.
+                    Каждая деталь — маленький челлендж, но прогресс уже заметен.
+                    В следующем посте покажу, как оживает салон.
+                </div>
+                <div class="card-image">
+                    <img src="https://via.placeholder.com/800x400?text=Project+Car" alt="Проектный автомобиль" />
+                </div>
+                <div class="card-actions">
+                    <button class="card-btn">❤️ Нравится</button>
+                    <button class="card-btn">💬 Комментировать</button>
+                    <button class="card-btn">↗ Поделиться</button>
+                </div>
+            </article>
+
+            <!-- Карточка 4 (опционально) -->
+            <article class="card">
+                <div class="card-header">
+                    <div class="avatar"></div>
+                    <div class="card-user">
+                        <div class="card-user-name">SeaNet Club</div>
+                        <div class="card-meta">1 час назад • Онлайн‑сообщество</div>
+                    </div>
+                </div>
+                <div class="card-text">
+                    Напоминаем, что в эти выходные пройдёт совместный выезд нашего клуба.
+                    Следите за обновлениями в разделе «Сообщества» и не забудьте записаться заранее.
+                </div>
+                <div class="card-image">
+                    <img src="https://via.placeholder.com/800x400?text=SeaNet+Meetup" alt="Встреча клуба" />
+                </div>
+                <div class="card-actions">
+                    <button class="card-btn">❤️ Нравится</button>
+                    <button class="card-btn">💬 Комментировать</button>
+                    <button class="card-btn">↗ Поделиться</button>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        © 2024 SeaNet. Демо-панель в стиле Drive2.
+    </footer>
+
+    <script>
+        (function () {
+            // Загрузка данных пользователя из localStorage
+            const telegramData = localStorage.getItem("telegramUser");
+            const userAvatar = document.getElementById("userAvatar");
+            const userName = document.getElementById("userName");
+            const telegramAccount = document.getElementById("telegramAccount");
+
+            if (telegramData) {
+                try {
+                    const user = JSON.parse(telegramData);
+                    const fullName = `${user.first_name} ${user.last_name}`.trim();
+
+                    // Обновление аватара
+                    if (user.photo_url) {
+                        userAvatar.style.backgroundImage = `url(${user.photo_url})`;
+                        userAvatar.style.backgroundSize = "cover";
+                        userAvatar.style.backgroundPosition = "center";
+                    } else {
+                        userAvatar.style.background = `linear-gradient(135deg, #3390E1, #2AABEE)`;
+                        userAvatar.style.display = "flex";
+                        userAvatar.style.alignItems = "center";
+                        userAvatar.style.justifyContent = "center";
+                        userAvatar.style.color = "#ffffff";
+                        userAvatar.style.fontSize = "12px";
+                        userAvatar.style.fontWeight = "600";
+                        userAvatar.textContent = user.first_name ? user.first_name.charAt(0).toUpperCase() : "T";
+                    }
+
+                    // Обновление имени
+                    userName.textContent = fullName || user.username || "Пользователь Telegram";
+
+                    // Показ привязанного аккаунта Telegram
+                    telegramAccount.style.display = "flex";
+                } catch (e) {
+                    console.error("Ошибка при загрузке данных пользователя:", e);
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

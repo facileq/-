@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Авторизация — SeaNet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #0f172a;
+            --bg-color: #020617;
+            --card-bg: #020617;
+            --border-color: #1f2937;
+            --error-color: #ef4444;
+            --text-color: #f9fafb;
+            --muted-text: #9ca3af;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.9);
+            --transition-fast: 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #1d4ed8 0, #020617 40%, #000 100%);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-color);
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+        }
+
+        .auth-card {
+            background: radial-gradient(circle at top left, #111827 0, #020617 50%, #000 100%);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 32px 28px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.2), transparent 60%),
+                radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.15), transparent 55%);
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .logo-circle {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            background: conic-gradient(from 180deg at 50% 50%, #3b82f6, #22c55e, #a855f7, #3b82f6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo-circle::after {
+            content: "SN";
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.06em;
+            color: var(--text-color);
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: 999px;
+            padding: 6px 10px;
+        }
+
+        .auth-title {
+            font-size: 24px;
+            margin: 0 0 4px;
+        }
+
+        .auth-subtitle {
+            margin: 0;
+            font-size: 14px;
+            color: var(--muted-text);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 13px;
+            color: #e5e7eb;
+        }
+
+        .field-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .forgot-link {
+            font-size: 12px;
+            color: #93c5fd;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .forgot-link:hover {
+            color: #bfdbfe;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 11px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background-color: rgba(15, 23, 42, 0.8);
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+            transition:
+                border-color var(--transition-fast),
+                box-shadow var(--transition-fast),
+                background-color var(--transition-fast),
+                transform var(--transition-fast);
+        }
+
+        input::placeholder {
+            color: #6b7280;
+        }
+
+        input:focus {
+            border-color: rgba(59, 130, 246, 0.9);
+            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.7), 0 0 0 8px rgba(59, 130, 246, 0.08);
+            background-color: rgba(15, 23, 42, 0.95);
+            transform: translateY(-1px);
+        }
+
+        .error-message {
+            min-height: 16px;
+            font-size: 11px;
+            color: var(--error-color);
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #e5e7eb;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: none;
+            color: var(--text-color);
+            transition:
+                background-color var(--transition-fast),
+                color var(--transition-fast),
+                border-color var(--transition-fast),
+                box-shadow var(--transition-fast),
+                transform var(--transition-fast);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            box-shadow: 0 14px 30px rgba(37, 99, 235, 0.45);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-1px);
+            box-shadow: 0 18px 38px rgba(37, 99, 235, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.5);
+        }
+
+        .btn-telegram {
+            background: linear-gradient(135deg, #3390E1, #2AABEE);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 14px 30px rgba(51, 144, 225, 0.45);
+        }
+
+        .btn-telegram:hover {
+            background: linear-gradient(135deg, #2AABEE, #229ED9);
+            box-shadow: 0 18px 38px rgba(51, 144, 225, 0.6);
+            transform: translateY(-1px);
+        }
+
+        .btn-telegram:active {
+            transform: translateY(0);
+            box-shadow: 0 10px 24px rgba(51, 144, 225, 0.5);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border-color: rgba(148, 163, 184, 0.3);
+            color: #e5e7eb;
+        }
+
+        .btn-outline:hover {
+            border-color: rgba(250, 250, 250, 0.7);
+            background-color: rgba(15, 23, 42, 0.9);
+        }
+
+        .btn-outline:active {
+            transform: translateY(0);
+        }
+
+        .telegram-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .telegram-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-fast), visibility var(--transition-fast);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: radial-gradient(circle at top left, #111827 0, #020617 50%, #000 100%);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 28px 24px;
+            max-width: 400px;
+            width: 90%;
+            transform: scale(0.95);
+            transition: transform var(--transition-fast);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            margin: 0 0 6px;
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: var(--muted-text);
+            margin: 0;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-step {
+            display: none;
+        }
+
+        .modal-step.active {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px 11px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background-color: rgba(15, 23, 42, 0.8);
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+            transition:
+                border-color var(--transition-fast),
+                box-shadow var(--transition-fast),
+                background-color var(--transition-fast);
+        }
+
+        .modal-input:focus {
+            border-color: rgba(51, 144, 225, 0.9);
+            box-shadow: 0 0 0 1px rgba(51, 144, 225, 0.7), 0 0 0 8px rgba(51, 144, 225, 0.08);
+            background-color: rgba(15, 23, 42, 0.95);
+        }
+
+        .modal-input::placeholder {
+            color: #6b7280;
+        }
+
+        .code-input {
+            font-size: 18px;
+            letter-spacing: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition:
+                background-color var(--transition-fast),
+                transform var(--transition-fast),
+                box-shadow var(--transition-fast);
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, #3390E1, #2AABEE);
+            color: #ffffff;
+            box-shadow: 0 14px 30px rgba(51, 144, 225, 0.45);
+        }
+
+        .modal-btn-primary:hover {
+            background: linear-gradient(135deg, #2AABEE, #229ED9);
+            transform: translateY(-1px);
+            box-shadow: 0 18px 38px rgba(51, 144, 225, 0.6);
+        }
+
+        .modal-btn-secondary {
+            background-color: rgba(15, 23, 42, 0.9);
+            border-color: rgba(148, 163, 184, 0.35);
+            color: var(--text-color);
+        }
+
+        .modal-btn-secondary:hover {
+            background-color: rgba(15, 23, 42, 1);
+            border-color: rgba(148, 163, 184, 0.6);
+        }
+
+        .modal-error {
+            font-size: 12px;
+            color: var(--error-color);
+            min-height: 16px;
+        }
+
+        .modal-info {
+            font-size: 12px;
+            color: var(--muted-text);
+            text-align: center;
+        }
+
+        .info-text {
+            margin-top: 14px;
+            font-size: 13px;
+            color: var(--muted-text);
+            text-align: center;
+        }
+
+        .info-text a {
+            color: #93c5fd;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 4px;
+            transition: color var(--transition-fast);
+        }
+
+        .info-text a:hover {
+            color: #bfdbfe;
+            text-decoration: underline;
+        }
+
+        .form-error-global {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--error-color);
+            min-height: 18px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 24px 18px 18px;
+                border-radius: 18px;
+            }
+
+            .auth-wrapper {
+                padding: 12px;
+            }
+
+            .auth-title {
+                font-size: 22px;
+            }
+
+            .button-group {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <header class="auth-header">
+                <div class="logo-circle"></div>
+                <h1 class="auth-title">SeaNet</h1>
+                <p class="auth-subtitle">Войдите в аккаунт, чтобы продолжить</p>
+            </header>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="username">Логин</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        required
+                        placeholder="Email или логин"
+                    />
+                    <div class="error-message" id="usernameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <div class="field-row">
+                        <label for="password">Пароль</label>
+                        <a href="#" class="forgot-link">Забыли пароль?</a>
+                    </div>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        placeholder="Пароль"
+                    />
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <div class="form-footer">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="remember" name="remember" />
+                        <span>Запомнить меня</span>
+                    </label>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        Войти
+                    </button>
+
+                    <button type="button" class="btn btn-telegram" id="telegramLoginBtn">
+                        <span class="telegram-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161l-1.87 8.825c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.12l-6.87 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/>
+                            </svg>
+                        </span>
+                        <span>Войти через Telegram</span>
+                    </button>
+
+                    <button type="button" class="btn btn-outline" id="createAccountBtn">
+                        Создать аккаунт
+                    </button>
+                </div>
+
+                <div class="form-error-global" id="formError"></div>
+            </form>
+
+            <p class="info-text">
+                Еще нет аккаунта?
+                <a href="register.html" id="createAccountLink">Создать</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Модальное окно Telegram -->
+    <div class="modal-overlay" id="telegramModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Демо-вход через Telegram</h2>
+                <p class="modal-subtitle">Введите номер телефона для получения кода</p>
+            </div>
+            <div class="modal-body">
+                <!-- Шаг 1: Ввод телефона -->
+                <div class="modal-step active" id="phoneStep">
+                    <input
+                        type="tel"
+                        id="phoneInput"
+                        class="modal-input"
+                        placeholder="+7 XXX XXX-XX-XX"
+                        maxlength="18"
+                    />
+                    <div class="modal-error" id="phoneError"></div>
+                    <div class="modal-actions">
+                        <button type="button" class="modal-btn modal-btn-primary" id="getCodeBtn">
+                            Получить код
+                        </button>
+                        <button type="button" class="modal-btn modal-btn-secondary" id="closeModalBtn">
+                            Отмена
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Шаг 2: Ввод кода -->
+                <div class="modal-step" id="codeStep">
+                    <div class="modal-info">
+                        Код отправлен на номер <span id="phoneDisplay"></span>
+                    </div>
+                    <input
+                        type="text"
+                        id="codeInput"
+                        class="modal-input code-input"
+                        placeholder="00000"
+                        maxlength="5"
+                        pattern="[0-9]{5}"
+                    />
+                    <div class="modal-error" id="codeError"></div>
+                    <div class="modal-actions">
+                        <button type="button" class="modal-btn modal-btn-primary" id="confirmCodeBtn">
+                            Подтвердить
+                        </button>
+                        <button type="button" class="modal-btn modal-btn-secondary" id="backToPhoneBtn">
+                            Назад
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const form = document.getElementById("loginForm");
+            const usernameInput = document.getElementById("username");
+            const passwordInput = document.getElementById("password");
+            const rememberInput = document.getElementById("remember");
+
+            const usernameError = document.getElementById("usernameError");
+            const passwordError = document.getElementById("passwordError");
+            const formError = document.getElementById("formError");
+
+            const createAccountBtn = document.getElementById("createAccountBtn");
+            const createAccountLink = document.getElementById("createAccountLink");
+
+            // Элементы модального окна Telegram
+            const telegramLoginBtn = document.getElementById("telegramLoginBtn");
+            const telegramModal = document.getElementById("telegramModal");
+            const phoneStep = document.getElementById("phoneStep");
+            const codeStep = document.getElementById("codeStep");
+            const phoneInput = document.getElementById("phoneInput");
+            const codeInput = document.getElementById("codeInput");
+            const phoneDisplay = document.getElementById("phoneDisplay");
+            const phoneError = document.getElementById("phoneError");
+            const codeError = document.getElementById("codeError");
+            const getCodeBtn = document.getElementById("getCodeBtn");
+            const confirmCodeBtn = document.getElementById("confirmCodeBtn");
+            const closeModalBtn = document.getElementById("closeModalBtn");
+            const backToPhoneBtn = document.getElementById("backToPhoneBtn");
+
+            // Маска для телефона
+            function formatPhone(value) {
+                const numbers = value.replace(/\D/g, "");
+                if (numbers.length === 0) return "+7 ";
+                if (numbers.length <= 1) return `+7 ${numbers.slice(1)}`;
+                if (numbers.length <= 4) return `+7 ${numbers.slice(1)}`;
+                if (numbers.length <= 7) return `+7 ${numbers.slice(1, 4)} ${numbers.slice(4)}`;
+                if (numbers.length <= 9) return `+7 ${numbers.slice(1, 4)} ${numbers.slice(4, 7)}-${numbers.slice(7)}`;
+                return `+7 ${numbers.slice(1, 4)} ${numbers.slice(4, 7)}-${numbers.slice(7, 9)}-${numbers.slice(9, 11)}`;
+            }
+
+            phoneInput.addEventListener("input", function (e) {
+                e.target.value = formatPhone(e.target.value);
+                phoneError.textContent = "";
+            });
+
+            // Только цифры для кода
+            codeInput.addEventListener("input", function (e) {
+                e.target.value = e.target.value.replace(/\D/g, "");
+                codeError.textContent = "";
+            });
+
+            // Открытие модального окна
+            telegramLoginBtn.addEventListener("click", function () {
+                telegramModal.classList.add("active");
+                phoneStep.classList.add("active");
+                codeStep.classList.remove("active");
+                phoneInput.value = "";
+                codeInput.value = "";
+                phoneError.textContent = "";
+                codeError.textContent = "";
+                setTimeout(() => phoneInput.focus(), 100);
+            });
+
+            // Закрытие модального окна
+            function closeModal() {
+                telegramModal.classList.remove("active");
+            }
+
+            closeModalBtn.addEventListener("click", closeModal);
+            backToPhoneBtn.addEventListener("click", function () {
+                phoneStep.classList.add("active");
+                codeStep.classList.remove("active");
+                codeInput.value = "";
+                codeError.textContent = "";
+            });
+
+            // Клик вне модального окна
+            telegramModal.addEventListener("click", function (e) {
+                if (e.target === telegramModal) {
+                    closeModal();
+                }
+            });
+
+            // Получение кода
+            getCodeBtn.addEventListener("click", function () {
+                const phone = phoneInput.value.replace(/\D/g, "");
+                if (phone.length < 11) {
+                    phoneError.textContent = "Введите корректный номер телефона";
+                    return;
+                }
+
+                phoneDisplay.textContent = phoneInput.value;
+                phoneStep.classList.remove("active");
+                codeStep.classList.add("active");
+                setTimeout(() => codeInput.focus(), 100);
+            });
+
+            // Подтверждение кода
+            function confirmCode() {
+                const code = codeInput.value.trim();
+                if (code.length !== 5) {
+                    codeError.textContent = "Введите 5-значный код";
+                    return;
+                }
+
+                // Сохранение данных в localStorage
+                const telegramData = {
+                    id: 123456789,
+                    username: "telegram_user",
+                    first_name: "Моряк",
+                    last_name: "Тестовый",
+                    photo_url: "https://via.placeholder.com/150/3390E1/FFFFFF?text=T",
+                    phone: phoneInput.value,
+                };
+
+                localStorage.setItem("telegramUser", JSON.stringify(telegramData));
+                console.log("Данные Telegram сохранены:", telegramData);
+
+                closeModal();
+                window.location.href = "dashboard.html";
+            }
+
+            confirmCodeBtn.addEventListener("click", confirmCode);
+
+            // Подтверждение по Enter
+            codeInput.addEventListener("keypress", function (e) {
+                if (e.key === "Enter") {
+                    confirmCode();
+                }
+            });
+
+            phoneInput.addEventListener("keypress", function (e) {
+                if (e.key === "Enter") {
+                    getCodeBtn.click();
+                }
+            });
+
+            function clearFieldError(input, errorElement) {
+                input.classList.remove("error");
+                errorElement.textContent = "";
+            }
+
+            function setFieldError(input, errorElement, message) {
+                input.classList.add("error");
+                errorElement.textContent = message;
+            }
+
+            function clearGlobalError() {
+                formError.textContent = "";
+            }
+
+            function setGlobalError(message) {
+                formError.textContent = message;
+            }
+
+            function validateNotEmpty() {
+                let isValid = true;
+
+                if (!usernameInput.value.trim()) {
+                    setFieldError(usernameInput, usernameError, "Введите логин.");
+                    isValid = false;
+                } else {
+                    clearFieldError(usernameInput, usernameError);
+                }
+
+                if (!passwordInput.value.trim()) {
+                    setFieldError(passwordInput, passwordError, "Введите пароль.");
+                    isValid = false;
+                } else {
+                    clearFieldError(passwordInput, passwordError);
+                }
+
+                return isValid;
+            }
+
+            usernameInput.addEventListener("input", function () {
+                if (usernameInput.value.trim()) {
+                    clearFieldError(usernameInput, usernameError);
+                    clearGlobalError();
+                }
+            });
+
+            passwordInput.addEventListener("input", function () {
+                if (passwordInput.value.trim()) {
+                    clearFieldError(passwordInput, passwordError);
+                    clearGlobalError();
+                }
+            });
+
+            function goToRegister() {
+                window.location.href = "register.html";
+            }
+
+            createAccountBtn.addEventListener("click", goToRegister);
+            createAccountLink.addEventListener("click", function (e) {
+                e.preventDefault();
+                goToRegister();
+            });
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                clearGlobalError();
+
+                const notEmpty = validateNotEmpty();
+                if (!notEmpty) {
+                    return;
+                }
+
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value;
+
+                if (username === "admin" && password === "admin") {
+                    // Можно заменить на абсолютный путь при необходимости
+                    window.location.href = "dashboard.html";
+                } else {
+                    setGlobalError("Неверный логин или пароль");
+                }
+
+                const formData = {
+                    username,
+                    password, // в реальном приложении не логировать
+                    remember: rememberInput.checked,
+                };
+                console.log("Отправленные данные формы:", formData);
+            });
+        })();
+    </script>
+</body>
+</html>

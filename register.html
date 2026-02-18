@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — SeaNet</title>
+    <style>
+        :root {
+            --primary-color: #3390E1;
+            --primary-hover: #2AABEE;
+            --error-color: #ef4444;
+            --success-color: #22c55e;
+            --bg-color: #020617;
+            --card-bg: #111827;
+            --text-color: #f9fafb;
+            --muted-text: #9ca3af;
+            --border-color: #1f2937;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --transition-fast: 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1d4ed8 0, #020617 40%, #000 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .card {
+            background: radial-gradient(circle at top left, #111827 0, #020617 50%, #000 100%);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 32px 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(51, 144, 225, 0.2), transparent 60%),
+                radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.15), transparent 55%);
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            background: conic-gradient(from 180deg at 50% 50%, #3390E1, #22c55e, #a855f7, #3390E1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo::after {
+            content: "SN";
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.06em;
+            color: var(--text-color);
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: 999px;
+            padding: 6px 10px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0 0 4px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--muted-text);
+            margin: 0;
+        }
+
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 13px;
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 11px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background-color: rgba(15, 23, 42, 0.8);
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+            transition:
+                border-color var(--transition-fast),
+                box-shadow var(--transition-fast),
+                background-color var(--transition-fast);
+        }
+
+        input::placeholder {
+            color: #6b7280;
+        }
+
+        input:focus {
+            border-color: rgba(51, 144, 225, 0.9);
+            box-shadow: 0 0 0 1px rgba(51, 144, 225, 0.7), 0 0 0 8px rgba(51, 144, 225, 0.08);
+            background-color: rgba(15, 23, 42, 0.95);
+        }
+
+        input.error {
+            border-color: var(--error-color);
+            box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.8), 0 0 0 6px rgba(239, 68, 68, 0.12);
+        }
+
+        .error-message {
+            min-height: 16px;
+            font-size: 11px;
+            color: var(--error-color);
+        }
+
+        .success-message {
+            min-height: 16px;
+            font-size: 13px;
+            color: var(--success-color);
+            text-align: center;
+            padding: 8px;
+            background: rgba(34, 197, 94, 0.1);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition:
+                background-color var(--transition-fast),
+                transform var(--transition-fast),
+                box-shadow var(--transition-fast);
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3390E1, #2AABEE);
+            color: #ffffff;
+            box-shadow: 0 14px 30px rgba(51, 144, 225, 0.45);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #2AABEE, #229ED9);
+            transform: translateY(-1px);
+            box-shadow: 0 18px 38px rgba(51, 144, 225, 0.6);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-link {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted-text);
+        }
+
+        .login-link a {
+            color: #93c5fd;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 4px;
+            transition: color var(--transition-fast);
+        }
+
+        .login-link a:hover {
+            color: #bfdbfe;
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        .loading.active {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px 18px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="logo"></div>
+                <h1>Регистрация</h1>
+                <p class="subtitle">Создайте аккаунт в SeaNet</p>
+            </div>
+
+            <form id="registerForm" class="form">
+                <div class="form-group">
+                    <label for="username">Имя пользователя</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="johndoe"
+                        required
+                        minlength="3"
+                        maxlength="50"
+                    />
+                    <div class="error-message" id="usernameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="john@example.com"
+                        required
+                    />
+                    <div class="error-message" id="emailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Минимум 6 символов"
+                        required
+                        minlength="6"
+                    />
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <div class="error-message" id="formError"></div>
+                <div class="success-message" id="successMessage" style="display: none;"></div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <span class="loading" id="loading"></span>
+                    <span id="btnText">Зарегистрироваться</span>
+                </button>
+            </form>
+
+            <div class="login-link">
+                Уже есть аккаунт?
+                <a href="login.html">Войти</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000'; // Измените на ваш URL API
+
+        const form = document.getElementById('registerForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const loading = document.getElementById('loading');
+        const formError = document.getElementById('formError');
+        const successMessage = document.getElementById('successMessage');
+
+        // Clear errors on input
+        ['username', 'email', 'password'].forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            const errorEl = document.getElementById(fieldId + 'Error');
+            
+            field.addEventListener('input', () => {
+                field.classList.remove('error');
+                errorEl.textContent = '';
+                formError.textContent = '';
+                successMessage.style.display = 'none';
+            });
+        });
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Reset UI
+            formError.textContent = '';
+            successMessage.style.display = 'none';
+            ['username', 'email', 'password'].forEach(id => {
+                document.getElementById(id).classList.remove('error');
+                document.getElementById(id + 'Error').textContent = '';
+            });
+
+            // Get form data
+            const formData = {
+                username: document.getElementById('username').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value
+            };
+
+            // Client-side validation
+            let hasErrors = false;
+
+            if (formData.username.length < 3) {
+                showFieldError('username', 'Имя пользователя должно быть не менее 3 символов');
+                hasErrors = true;
+            }
+
+            if (!isValidEmail(formData.email)) {
+                showFieldError('email', 'Введите корректный email адрес');
+                hasErrors = true;
+            }
+
+            if (formData.password.length < 6) {
+                showFieldError('password', 'Пароль должен быть не менее 6 символов');
+                hasErrors = true;
+            }
+
+            if (hasErrors) {
+                return;
+            }
+
+            // Disable button and show loading
+            submitBtn.disabled = true;
+            loading.classList.add('active');
+            btnText.textContent = 'Регистрация...';
+
+            try {
+                // Send registration request
+                const response = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    // Handle errors
+                    if (response.status === 400) {
+                        const detail = data.detail || 'Ошибка валидации';
+                        
+                        if (detail.includes('username') || detail.includes('Username')) {
+                            showFieldError('username', 'Имя пользователя уже занято');
+                        } else if (detail.includes('email') || detail.includes('Email')) {
+                            showFieldError('email', 'Email уже зарегистрирован');
+                        } else {
+                            formError.textContent = detail;
+                        }
+                    } else {
+                        formError.textContent = data.detail || 'Произошла ошибка при регистрации';
+                    }
+                    return;
+                }
+
+                // Success - save token and redirect
+                if (data.access_token) {
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    successMessage.textContent = 'Регистрация успешна! Перенаправление...';
+                    successMessage.style.display = 'block';
+                    
+                    // Redirect to dashboard or profile page
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                }
+
+            } catch (error) {
+                console.error('Registration error:', error);
+                formError.textContent = 'Ошибка подключения к серверу. Проверьте, что API запущен.';
+            } finally {
+                // Re-enable button
+                submitBtn.disabled = false;
+                loading.classList.remove('active');
+                btnText.textContent = 'Зарегистрироваться';
+            }
+        });
+
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const errorEl = document.getElementById(fieldId + 'Error');
+            field.classList.add('error');
+            errorEl.textContent = message;
+        }
+
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+    </script>
+</body>
+</html>

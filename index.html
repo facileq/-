@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeaNet — Вход</title>
+    <!-- Перенаправление на страницу входа при открытии корня домена -->
+    <meta http-equiv="refresh" content="0; url=login.html">
+    <link rel="canonical" href="login.html">
+    <script>
+        // Дублируем редирект через JS на случай отключённого meta refresh
+        window.location.replace("login.html");
+    </script>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #020617;
+            color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .message {
+            text-align: center;
+        }
+        a {
+            color: #93c5fd;
+        }
+    </style>
+</head>
+<body>
+    <div class="message">
+        <p>Перенаправление на страницу входа…</p>
+        <p><a href="login.html">Перейти на страницу входа</a>, если перенаправление не сработало.</p>
+    </div>
+</body>
+</html>

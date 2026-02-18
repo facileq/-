@@ -1,0 +1,25 @@
+# FastAPI and Server
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# Database
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+
+# Authentication and Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.6
+
+# Validation
+pydantic==2.5.0
+pydantic[email]==2.5.0
+
+# UUID support (if needed)
+uuid==1.30
+
+# Optional: Alembic for migrations
+# alembic==1.12.1
+
+# Optional: Environment variables
+# python-dotenv==1.0.0
