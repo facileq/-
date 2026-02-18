@@ -282,18 +282,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="email">Email</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="john@example.com"
-                        required
-                    />
-                    <div class="error-message" id="emailError"></div>
-                </div>
-
-                <div class="form-group">
                     <label for="password">Пароль</label>
                     <input
                         type="password"
@@ -333,7 +321,7 @@
         const successMessage = document.getElementById('successMessage');
 
         // Clear errors on input
-        ['username', 'email', 'password'].forEach(fieldId => {
+        ['username', 'password'].forEach(fieldId => {
             const field = document.getElementById(fieldId);
             const errorEl = document.getElementById(fieldId + 'Error');
             
@@ -352,7 +340,7 @@
             // Reset UI
             formError.textContent = '';
             successMessage.style.display = 'none';
-            ['username', 'email', 'password'].forEach(id => {
+            ['username', 'password'].forEach(id => {
                 document.getElementById(id).classList.remove('error');
                 document.getElementById(id + 'Error').textContent = '';
             });
@@ -360,7 +348,6 @@
             // Get form data
             const formData = {
                 username: document.getElementById('username').value.trim(),
-                email: document.getElementById('email').value.trim(),
                 password: document.getElementById('password').value
             };
 
@@ -369,11 +356,6 @@
 
             if (formData.username.length < 3) {
                 showFieldError('username', 'Имя пользователя должно быть не менее 3 символов');
-                hasErrors = true;
-            }
-
-            if (!isValidEmail(formData.email)) {
-                showFieldError('email', 'Введите корректный email адрес');
                 hasErrors = true;
             }
 
@@ -410,8 +392,6 @@
                         
                         if (detail.includes('username') || detail.includes('Username')) {
                             showFieldError('username', 'Имя пользователя уже занято');
-                        } else if (detail.includes('email') || detail.includes('Email')) {
-                            showFieldError('email', 'Email уже зарегистрирован');
                         } else {
                             formError.textContent = detail;
                         }
@@ -453,10 +433,6 @@
             errorEl.textContent = message;
         }
 
-        function isValidEmail(email) {
-            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            return re.test(email);
-        }
     </script>
 </body>
 </html>

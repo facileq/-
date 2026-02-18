@@ -45,7 +45,7 @@ python -m http.server 3000
 
 ### Регистрация через форму
 1. Откройте `register.html`
-2. Заполните форму (username, email, password)
+2. Заполните форму (username, password)
 3. Нажмите "Зарегистрироваться"
 4. Токен будет сохранен в localStorage
 
@@ -55,12 +55,12 @@ python -m http.server 3000
 # Регистрация
 curl -X POST "http://localhost:8000/register" \
   -H "Content-Type: application/json" \
-  -d '{"username":"testuser","email":"test@example.com","password":"test123"}'
+  -d '{"username":"testuser","password":"test123"}'
 
 # Вход
 curl -X POST "http://localhost:8000/login" \
   -H "Content-Type: application/json" \
-  -d '{"username_or_email":"testuser","password":"test123"}'
+  -d '{"username":"testuser","password":"test123"}'
 
 # Получить текущего пользователя (замените YOUR_TOKEN)
 curl -X GET "http://localhost:8000/me" \

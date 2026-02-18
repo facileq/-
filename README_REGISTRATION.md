@@ -106,7 +106,6 @@ python -m http.server 3000
 ```json
 {
   "username": "johndoe",
-  "email": "john@example.com",
   "password": "securepassword123"
 }
 ```
@@ -119,7 +118,6 @@ python -m http.server 3000
   "user": {
     "id": "123e4567-e89b-12d3-a456-426614174000",
     "username": "johndoe",
-    "email": "john@example.com",
     "bio": null,
     "avatar_url": null,
     "is_active": true,
@@ -131,7 +129,7 @@ python -m http.server 3000
 ```
 
 **Ошибки:**
-- `400 Bad Request`: Username или email уже существуют
+- `400 Bad Request`: Username уже существует
 - `422 Unprocessable Entity`: Ошибка валидации данных
 
 ### POST /login
@@ -141,7 +139,7 @@ python -m http.server 3000
 **Request:**
 ```json
 {
-  "username_or_email": "johndoe",
+  "username": "johndoe",
   "password": "securepassword123"
 }
 ```
@@ -154,7 +152,6 @@ python -m http.server 3000
   "user": {
     "id": "123e4567-e89b-12d3-a456-426614174000",
     "username": "johndoe",
-    "email": "john@example.com",
     ...
   }
 }
@@ -178,7 +175,6 @@ Authorization: Bearer <access_token>
 {
   "id": "123e4567-e89b-12d3-a456-426614174000",
   "username": "johndoe",
-  "email": "john@example.com",
   ...
 }
 ```

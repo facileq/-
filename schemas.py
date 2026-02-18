@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 # =====================================================
@@ -17,11 +17,11 @@ from pydantic import BaseModel, EmailStr, Field, validator
 class UserRegister(BaseModel):
     """Schema for user registration request"""
     username: str = Field(..., min_length=3, max_length=50, description="Username (3-50 characters)")
-    email: EmailStr = Field(..., description="Valid email address")
     password: str = Field(..., min_length=6, max_length=100, description="Password (min 6 characters)")
 
-    @validator('username')
-    def validate_username(cls, v):
+    @field_validator("username")
+    @classmethod
+    def validate_username(cls, v: str) -> str:
         """Validate username format"""
         if not v.isalnum() and '_' not in v:
             raise ValueError('Username must contain only letters, numbers, and underscores')
@@ -33,7 +33,6 @@ class UserRegister(BaseModel):
         schema_extra = {
             "example": {
                 "username": "johndoe",
-                "email": "john@example.com",
                 "password": "securepassword123"
             }
         }
@@ -41,13 +40,13 @@ class UserRegister(BaseModel):
 
 class UserLogin(BaseModel):
     """Schema for user login request"""
-    username_or_email: str = Field(..., description="Username or email")
+    username: str = Field(..., min_length=3, max_length=50, description="Username")
     password: str = Field(..., description="Password")
 
     class Config:
         schema_extra = {
             "example": {
-                "username_or_email": "johndoe",
+                "username": "johndoe",
                 "password": "securepassword123"
             }
         }
@@ -61,7 +60,6 @@ class UserResponse(BaseModel):
     """Schema for user data in responses (without sensitive info)"""
     id: UUID
     username: str
-    email: str
     bio: Optional[str] = None
     avatar_url: Optional[str] = None
     is_active: bool
@@ -75,7 +73,6 @@ class UserResponse(BaseModel):
             "example": {
                 "id": "123e4567-e89b-12d3-a456-426614174000",
                 "username": "johndoe",
-                "email": "john@example.com",
                 "bio": "Marine enthusiast",
                 "avatar_url": None,
                 "is_active": True,
@@ -99,8 +96,7 @@ class TokenResponse(BaseModel):
                 "token_type": "bearer",
                 "user": {
                     "id": "123e4567-e89b-12d3-a456-426614174000",
-                    "username": "johndoe",
-                    "email": "john@example.com"
+                    "username": "johndoe"
                 }
             }
         }

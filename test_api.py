@@ -25,7 +25,6 @@ def test_register():
     print("\nTesting /register endpoint...")
     test_data = {
         "username": "testuser",
-        "email": "test@example.com",
         "password": "testpass123"
     }
     try:
@@ -52,7 +51,7 @@ def test_login():
     """Test login endpoint"""
     print("\nTesting /login endpoint...")
     login_data = {
-        "username_or_email": "testuser",
+        "username": "testuser",
         "password": "testpass123"
     }
     try:

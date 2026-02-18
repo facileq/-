@@ -25,7 +25,9 @@ class User(Base):
 
     id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid4, index=True)
     username = Column(String(50), unique=True, nullable=False, index=True)
-    email = Column(String(255), unique=True, nullable=False, index=True)
+    # Email больше не обязателен для регистрации/входа.
+    # Оставляем колонку для будущего (и совместимости со старой схемой).
+    email = Column(String(255), unique=True, nullable=True, index=True)
     password_hash = Column(String(255), nullable=False)
     bio = Column(Text, nullable=True)
     avatar_url = Column(String(500), nullable=True)

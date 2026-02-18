@@ -9,7 +9,6 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 
 from database import get_db, init_db
@@ -73,7 +72,6 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
     Регистрация нового пользователя
     
     - **username**: 3-50 characters, alphanumeric + underscore
-    - **email**: Valid email address
     - **password**: Minimum 6 characters
     
     Returns JWT token and user data on success.
@@ -90,25 +88,13 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
             headers={"error_code": "USERNAME_EXISTS"}
         )
     
-    # Check if email already exists
-    existing_email = db.query(User).filter(
-        User.email == user_data.email
-    ).first()
-    
-    if existing_email:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already registered",
-            headers={"error_code": "EMAIL_EXISTS"}
-        )
-    
     # Hash password
     hashed_password = get_password_hash(user_data.password)
     
     # Create new user
     new_user = User(
         username=user_data.username,
-        email=user_data.email,
+        email=None,
         password_hash=hashed_password,
         bio=None,
         avatar_url=None,
@@ -129,12 +115,6 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Username already exists",
                 headers={"error_code": "USERNAME_EXISTS"}
-            )
-        elif "email" in error_msg.lower():
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Email already registered",
-                headers={"error_code": "EMAIL_EXISTS"}
             )
         else:
             raise HTTPException(
@@ -166,26 +146,21 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
 @app.post("/login", response_model=TokenResponse)
 def login(credentials: UserLogin, db: Session = Depends(get_db)):
     """
-    Login user with username/email and password
-    Вход пользователя по username/email и паролю
+    Login user with username and password
+    Вход пользователя по логину и паролю
     
-    - **username_or_email**: Username or email address
+    - **username**: Username
     - **password**: User password
     
     Returns JWT token and user data on success.
     """
-    # Find user by username or email
-    user = db.query(User).filter(
-        or_(
-            User.username == credentials.username_or_email,
-            User.email == credentials.username_or_email
-        )
-    ).first()
+    # Find user by username
+    user = db.query(User).filter(User.username == credentials.username).first()
     
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid username/email or password",
+            detail="Invalid username or password",
             headers={"WWW-Authenticate": "Bearer"}
         )
     
@@ -200,7 +175,7 @@ def login(credentials: UserLogin, db: Session = Depends(get_db)):
     if not verify_password(credentials.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid username/email or password",
+            detail="Invalid username or password",
             headers={"WWW-Authenticate": "Bearer"}
         )
     

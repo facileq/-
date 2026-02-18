@@ -77,7 +77,6 @@ curl -X POST "http://localhost:8000/register" \
   -H "Content-Type: application/json" \
   -d '{
     "username": "testuser",
-    "email": "test@example.com",
     "password": "testpass123"
   }'
 ```
@@ -87,7 +86,7 @@ curl -X POST "http://localhost:8000/register" \
 curl -X POST "http://localhost:8000/login" \
   -H "Content-Type: application/json" \
   -d '{
-    "username_or_email": "testuser",
+    "username": "testuser",
     "password": "testpass123"
   }'
 ```

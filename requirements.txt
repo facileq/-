@@ -13,10 +13,7 @@ python-multipart==0.0.6
 
 # Validation
 pydantic==2.5.0
-pydantic[email]==2.5.0
-
-# UUID support (if needed)
-uuid==1.30
+# (email-validator не нужен, т.к. email убрали из регистрации/входа)
 
 # Optional: Alembic for migrations
 # alembic==1.12.1
